@@ -1,4 +1,5 @@
-﻿from selenium.webdriver.support.ui import WebDriverWait
+﻿from selenium.common.exceptions import StaleElementReferenceException
+from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
 
@@ -12,9 +13,14 @@ class BasePage:
         element.click()
 
     def type_text(self, locator, text):
-        element = self.wait.until(EC.visibility_of_element_located(locator))
-        element.clear()
-        element.send_keys(text)
+        for _ in range(2):
+            try:
+                element = self.wait.until(EC.visibility_of_element_located(locator))
+                element.clear()
+                element.send_keys(text)
+                return
+            except StaleElementReferenceException:
+                continue
 
     def get_text(self, locator) -> str:
         element = self.wait.until(EC.visibility_of_element_located(locator))

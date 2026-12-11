@@ -1,4 +1,5 @@
 ﻿from appium.webdriver.common.appiumby import AppiumBy
+from selenium.webdriver.support import expected_conditions as EC
 from pages.base_page import BasePage
 
 
@@ -29,6 +30,8 @@ class CheckoutPage(BasePage):
         self.click(self.TO_PAYMENT_BTN)
 
     def fill_payment_and_review(self, card_name, card_number, expiry, cvv):
+        # Anchor on Card Number field first so we know the Payment screen finished mounting
+        self.wait.until(EC.visibility_of_element_located(self.CARD_NUMBER_INPUT))
         self.type_text(self.CARD_NAME_INPUT, card_name)
         self.type_text(self.CARD_NUMBER_INPUT, card_number)
         self.type_text(self.EXPIRATION_INPUT, expiry)
